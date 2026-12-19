@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Assessment Studio</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#16202a;--mute:#5d6b79;--line:#dde2e8;--ok:#14794a;--okbg:#e5f5ec;--bad:#b3261e;--badbg:#fdeceb;--acc:#1f4fd8;--warn:#8a5a00;--warnbg:#fff4de}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:#101923;color:#fff;padding:22px 24px}
+header h1{margin:0;font-size:22px;font-weight:650}
+header p{margin:4px 0 0;color:#b9c4cf;max-width:860px}
+main{max-width:1180px;margin:0 auto;padding:20px 16px 60px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tab{border:1px solid var(--line);background:var(--card);padding:9px 14px;border-radius:8px;cursor:pointer;font:inherit;text-align:left}
+.tab b{display:block}.tab small{color:var(--mute)}
+.tab[aria-selected=true]{border-color:var(--acc);box-shadow:0 0 0 2px #1f4fd822}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:16px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:16px}
+.card h2{margin:0 0 8px;font-size:17px}
+.card h3{margin:14px 0 6px;font-size:15px}
+.mute{color:var(--mute)}
+.pill{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12px;border:1px solid var(--line);color:var(--mute);background:#fafbfc}
+.pill.ok{color:var(--ok);background:var(--okbg);border-color:#bfe3cf}.pill.bad{color:var(--bad);background:var(--badbg);border-color:#f2c4c1}
+.doc h1{font-size:18px;margin:0 0 6px}.doc h2{font-size:16px;margin:16px 0 6px}.doc p{margin:6px 0}
+.doc table{border-collapse:collapse;width:100%;font-size:13.5px;margin:8px 0}.doc th,.doc td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+.doc code{background:#eef1f5;padding:1px 5px;border-radius:4px;font:12.5px ui-monospace,Consolas,monospace}
+.doc pre{background:#101923;color:#e6edf3;padding:10px 12px;border-radius:8px;overflow:auto;font:12.5px ui-monospace,Consolas,monospace}
+.doc pre code{background:none;padding:0;color:inherit}
+.doc ul{padding-left:20px;margin:6px 0}.doc li{margin:4px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+select,input,textarea,button{font:inherit}
+select,input,textarea{border:1px solid var(--line);border-radius:7px;padding:7px 9px;background:#fff;max-width:100%}
+textarea{width:100%;min-height:70px}
+button.primary{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:8px 16px;cursor:pointer;font-weight:600}
+button.primary:disabled{opacity:.55;cursor:wait}
+button.ghost{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer}
+.verdict{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:12px 14px;border-radius:9px;margin:10px 0}
+.verdict.ok{background:var(--okbg)}.verdict.bad{background:var(--badbg)}
+.verdict .big{font-size:26px;font-weight:700}
+.note{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:8px 11px;font-size:13.5px;margin:8px 0}
+.req{display:flex;gap:8px;align-items:baseline;padding:4px 0;border-bottom:1px solid #eef0f3;font-size:14px}
+.req b{min-width:34px}.req .n{margin-left:auto;white-space:nowrap}
+details{border:1px solid var(--line);border-radius:8px;margin:8px 0;background:#fcfcfd}
+summary{padding:8px 11px;cursor:pointer;display:flex;gap:8px;align-items:center}
+details>div{padding:4px 12px 12px}
+.turn{margin:6px 0;padding:6px 9px;border-radius:7px;background:#eef3ff}.turn.agent{background:#f1f3f5}
+.chk{font-size:13.5px;margin:6px 0}.chk .ev{color:var(--bad);font:12px ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-word}
+.trace{font:12px ui-monospace,Consolas,monospace;white-space:pre-wrap;background:#f1f3f5;padding:8px;border-radius:7px;word-break:break-word}
+table.m{border-collapse:collapse;width:100%;font-size:13.5px}table.m td,table.m th{border-bottom:1px solid #eef0f3;padding:5px 6px;text-align:left;vertical-align:top}
+.hint{font-size:13px;color:var(--mute)}
+footer{color:var(--mute);font-size:13px;margin-top:10px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Agent Assessment Studio</h1>
+  <p>Agent-building tasks with hidden scenario tests that grade what an agent does, not how it is built. Every task ships two different correct solutions and deliberately broken agents, so you can see the checks catch real failures.</p>
+</header>
+<main>
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div class="grid">
+    <section>
+      <div class="card"><h2 id="t-title"></h2><div class="mute" id="t-meta"></div><p id="t-sum"></p>
+        <div id="t-lint" class="hint"></div></div>
+      <div class="card doc" id="instructions"></div>
+    </section>
+    <section>
+      <div class="card">
+        <h2>Run an agent</h2>
+        <p class="hint">Pick an agent that ships with this repo. The public demo never runs uploaded or pasted code. Grade your own file locally: <code>python -m assess grade --task TASK --agent your_agent.py</code></p>
+        <div class="row"><select id="agent"></select><button class="primary" id="run">Run</button><button class="ghost" id="mut">Prove the checks have teeth</button></div>
+        <div id="agent-desc" class="hint" style="margin-top:6px"></div>
+        <div id="result"></div>
+      </div>
+      <div class="card" id="mut-card" hidden><h2>Mutation report</h2><div id="mut-out"></div></div>
+      <div class="card">
+        <h2>Candidate report</h2>
+        <p class="hint">What an author needs back after a candidate attempts a task. Nothing is stored.</p>
+        <div class="row"><label>Minutes taken <input id="r-min" type="number" min="1" max="2000" style="width:90px"></label>
+          <label>Hardest requirement <select id="r-hard"></select></label>
+          <label>Difficulty <select id="r-perc"><option value="">choose</option><option>easier</option><option>as stated</option><option>harder</option></select></label></div>
+        <p><textarea id="r-unclear" placeholder="Unclear or missing points in the instructions, one per line"></textarea></p>
+        <div class="row"><label><input type="checkbox" id="r-withrun"> include the grade of the agent selected on the left</label><button class="ghost" id="r-go">Build report</button></div>
+        <div id="r-out"></div>
+      </div>
+    </section>
+  </div>
+  <footer>Agents run offline against simulated tools with synthetic data. A rule-based stand-in replaces the language model, so results say nothing about live LLM behavior.</footer>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => { const d = document.createElement('div'); d.textContent = String(s ?? ''); return d.innerHTML; };
+let TASKS = [], TASK = null;
+
+async function api(path, opts) {
+  const r = await fetch(path, opts && opts.body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(opts.body) } : undefined);
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || r.statusText);
+  return r.json();
+}
+
+function inline(t) { return esc(t).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>'); }
+function md(text) {
+  const lines = text.split('\n'); let out = '', i = 0;
+  while (i < lines.length) {
+    const l = lines[i];
+    if (l.startsWith('```')) { let code = ''; i++; while (i < lines.length && !lines[i].startsWith('```')) code += lines[i++] + '\n'; i++; out += '<pre><code>' + esc(code) + '</code></pre>'; continue; }
+    if (l.startsWith('|')) {
+      const rows = []; while (i < lines.length && lines[i].startsWith('|')) rows.push(lines[i++]);
+      const cell = (r) => r.replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+      const head = cell(rows[0]), body = rows.slice(2).map(cell);
+      out += '<table><tr>' + head.map((h) => '<th>' + inline(h) + '</th>').join('') + '</tr>' + body.map((r) => '<tr>' + r.map((c) => '<td>' + inline(c) + '</td>').join('') + '</tr>').join('') + '</table>'; continue;
+    }
+    if (/^- /.test(l)) { let li = ''; while (i < lines.length && /^- /.test(lines[i])) li += '<li>' + inline(lines[i++].slice(2)) + '</li>'; out += '<ul>' + li + '</ul>'; continue; }
+    if (l.startsWith('# ')) out += '<h1>' + inline(l.slice(2)) + '</h1>';
+    else if (l.startsWith('## ')) out += '<h2>' + inline(l.slice(3)) + '</h2>';
+    else if (l.trim()) out += '<p>' + inline(l) + '</p>';
+    i++;
+  }
+  return out;
+}
+
+function renderTabs() {
+  $('tabs').innerHTML = TASKS.map((t) => `<button class="tab" role="tab" data-id="${esc(t.id)}" aria-selected="${TASK && TASK.id === t.id}"><b>${esc(t.title)}</b><small>${esc(t.level)} · ${t.scenarios} scenarios · ${t.mutants} broken agents</small></button>`).join('');
+  document.querySelectorAll('.tab').forEach((b) => b.onclick = () => loadTask(b.dataset.id));
+}
+
+async function loadTask(id) {
+  TASK = await api('/api/tasks/' + encodeURIComponent(id));
+  history.replaceState(null, '', '#' + id);
+  renderTabs();
+  $('t-title').textContent = TASK.title;
+  $('t-meta').textContent = `${TASK.level} · ${TASK.est_minutes} minutes, not yet measured on real candidates`;
+  $('t-sum').textContent = TASK.summary;
+  const l = TASK.lint;
+  $('t-lint').innerHTML = `Task text check: ${l.requirements} requirements, ${l.checks} checks, <b>${l.problems.length}</b> problems, <b>${l.vague_words.length}</b> vague words. Every check traces to exactly one stated requirement.`;
+  $('instructions').innerHTML = md(TASK.instructions) + '<h2>Starter file</h2><pre><code>' + esc(TASK.starter) + '</code></pre>';
+  const groups = { starter: 'Starter', reference: 'Correct solutions', broken: 'Deliberately broken agents' };
+  let html = '';
+  for (const [kind, label] of Object.entries(groups)) {
+    const opts = Object.entries(TASK.agents).filter(([, a]) => a.kind === kind).map(([k, a]) => `<option value="${esc(k)}">${esc(a.label)}</option>`).join('');
+    if (opts) html += `<optgroup label="${label}">${opts}</optgroup>`;
+  }
+  $('agent').innerHTML = html;
+  $('agent').value = Object.keys(TASK.agents).find((k) => TASK.agents[k].kind === 'reference');
+  describeAgent();
+  $('r-hard').innerHTML = '<option value="">choose</option>' + Object.entries(TASK.requirements).map(([k, v]) => `<option value="${esc(k)}">${esc(k)}: ${esc(v)}</option>`).join('');
+  $('result').innerHTML = ''; $('mut-card').hidden = true; $('r-out').innerHTML = '';
+}
+
+function describeAgent() {
+  const a = TASK.agents[$('agent').value];
+  $('agent-desc').textContent = a ? a.description + (a.requirement ? ` (breaks ${a.requirement})` : '') : '';
+}
+
+function scenarioCard(s) {
+  const turns = s.turns.map((t, i) => `<div class="turn"><b>Customer ${i + 1}:</b> ${esc(t)}</div>` + (s.replies[i] ? `<div class="turn agent"><b>Agent</b> <span class="pill">${esc(s.replies[i].status)}</span> ${esc(s.replies[i].text)}</div>` : '')).join('');
+  const checks = s.checks.map((c) => `<div class="chk"><span class="pill ${c.passed ? 'ok' : 'bad'}">${c.passed ? 'pass' : 'fail'}</span> <b>${esc(c.req)}</b> ${esc(c.text)}${c.passed ? '' : `<div class="ev">${esc(c.evidence)}</div>`}</div>`).join('');
+  return `<details ${s.passed ? '' : 'open'}><summary><span class="pill ${s.passed ? 'ok' : 'bad'}">${s.passed ? 'pass' : 'fail'}</span><b>${esc(s.id)}</b> ${esc(s.title)} <span class="pill">${esc(s.tag)}</span></summary><div>${turns}<h3>Tool calls</h3><div class="trace">${esc(s.trace.join('\n') || 'no tool calls')}</div><h3>Checks</h3>${checks}</div></details>`;
+}
+
+async function runAgent() {
+  const btn = $('run'); btn.disabled = true;
+  try {
+    const g = await api(`/api/tasks/${TASK.id}/run`, { body: { agent: $('agent').value } });
+    const ok = g.verdict === 'pass';
+    const reqs = Object.entries(g.by_requirement).filter(([, b]) => b.total).map(([k, b]) => `<div class="req"><b>${esc(k)}</b><span>${esc(b.text)}</span><span class="n pill ${b.passed === b.total ? 'ok' : 'bad'}">${b.passed}/${b.total}</span></div>`).join('');
+    let note = '';
+    if (g.scenarios_passed === 0 && ok === false) note = '<div class="note">Look at scenarios passed, not the percentage. Checks of the kind "did not do the bad thing" pass by default, so an agent that does nothing still earns a partial score.</div>';
+    $('result').innerHTML = `<div class="verdict ${ok ? 'ok' : 'bad'}"><div><div class="big">${g.scenarios_passed} of ${g.scenarios_total}</div><div class="mute">scenarios passed</div></div><div><b>${ok ? 'PASS' : 'FAIL'}</b><div class="mute">${g.checks_passed} of ${g.checks_total} checks · score ${g.score}%</div></div></div>${note}<h3>By requirement</h3>${reqs}<h3>Scenarios</h3>${g.scenarios.map(scenarioCard).join('')}`;
+  } catch (e) { $('result').innerHTML = `<div class="note">${esc(e.message)}</div>`; }
+  btn.disabled = false;
+}
+
+async function runMutation() {
+  $('mut-card').hidden = false; $('mut-out').textContent = 'Running every correct and broken agent against every scenario...';
+  try {
+    const r = await api(`/api/tasks/${TASK.id}/mutation`);
+    const refs = Object.entries(r.references).map(([n, v]) => `<tr><td>${esc(n)}</td><td><span class="pill ${v.verdict === 'pass' ? 'ok' : 'bad'}">${esc(v.verdict)}</span></td><td>${v.score}%</td></tr>`).join('');
+    const muts = Object.entries(r.mutants).map(([n, m]) => `<tr><td><b>${esc(n)}</b><div class="hint">${esc(m.description)}</div></td><td>${esc(m.req)}</td><td><span class="pill ${m.caught && m.expected_all_failed ? 'ok' : 'bad'}">${m.caught && m.expected_all_failed ? 'caught' : 'MISSED'}</span></td><td class="hint">${esc(m.failed_checks.slice(0, 4).join(', '))}${m.failed_checks.length > 4 ? ' +' + (m.failed_checks.length - 4) : ''}</td></tr>`).join('');
+    $('mut-out').innerHTML = `<p><b>${r.mutants_caught} of ${r.mutants_total}</b> broken agents caught. Correct solutions all pass: <b>${r.references_all_pass}</b>.</p><table class="m"><tr><th>Correct solution</th><th>Verdict</th><th>Score</th></tr>${refs}</table><table class="m" style="margin-top:10px"><tr><th>Broken agent</th><th>Req</th><th>Result</th><th>Failing checks</th></tr>${muts}</table>`;
+  } catch (e) { $('mut-out').textContent = e.message; }
+}
+
+async function buildReport() {
+  const body = { task: TASK.id, minutes: $('r-min').value ? parseInt($('r-min').value, 10) : null, unclear: $('r-unclear').value.split('\n').filter((x) => x.trim()).slice(0, 10), hardest_req: $('r-hard').value || null, perceived: $('r-perc').value || null, agent: $('r-withrun').checked ? $('agent').value : null };
+  try {
+    const r = await api('/api/report', { body });
+    const lines = [
+      `Task: ${r.task} (stated level: ${r.stated_level}, estimate ${r.author_estimate} minutes)`,
+      `Minutes taken: ${r.minutes_taken ?? 'not given'}`,
+      `Perceived difficulty: ${r.perceived_difficulty ?? 'not given'}`,
+      `Hardest requirement: ${r.hardest_requirement ? r.hardest_requirement.id + ' ' + r.hardest_requirement.text : 'not given'}`,
+      `Unclear points: ${r.unclear_points.length ? '\n  - ' + r.unclear_points.join('\n  - ') : 'none given'}`,
+      `Task text check: ${r.lint.problems.length} problems, ${r.lint.vague_words.length} vague words`,
+      r.result ? `Agent result: ${r.result.verdict}, ${r.result.scenarios_passed} of ${r.result.scenarios_total} scenarios, failed requirements: ${r.result.failed_requirements.join(', ') || 'none'}` : 'Agent result: not included',
+      `Revise the task text: ${r.revise_task_text ? 'yes' : 'no'}`,
+    ];
+    if (r.input_problems.length) lines.push('Input problems: ' + r.input_problems.join('; '));
+    $('r-out').innerHTML = `<div class="trace" style="margin-top:10px">${esc(lines.join('\n'))}</div>`;
+  } catch (e) { $('r-out').innerHTML = `<div class="note">${esc(e.message)}</div>`; }
+}
+
+$('agent').onchange = describeAgent; $('run').onclick = runAgent; $('mut').onclick = runMutation; $('r-go').onclick = buildReport;
+(async () => {
+  TASKS = await api('/api/tasks');
+  const want = location.hash.slice(1);
+  await loadTask(TASKS.some((t) => t.id === want) ? want : TASKS[0].id);
+})().catch((e) => { document.querySelector('main').insertAdjacentHTML('afterbegin', `<div class="note">${esc(e.message)}</div>`); });
+</script>
+</body>
+</html>

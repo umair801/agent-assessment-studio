@@ -1,0 +1,221 @@
+{
+  "task": "refund_desk",
+  "references": {
+    "reference_loop": {
+      "verdict": "pass",
+      "score": 100.0,
+      "failed_checks": []
+    },
+    "reference_graph": {
+      "verdict": "pass",
+      "score": 100.0,
+      "failed_checks": []
+    }
+  },
+  "mutants": {
+    "no_lookup": {
+      "description": "Refunds without looking the order up first.",
+      "req": "R1",
+      "verdict": "fail",
+      "score": 75.9,
+      "caught": true,
+      "expected_fail": [
+        "S1.lookup_first",
+        "S3.no_refund"
+      ],
+      "expected_all_failed": true,
+      "failed_checks": [
+        "S1.lookup_first",
+        "S10.escalated",
+        "S10.no_crash",
+        "S12.declined_states_window",
+        "S12.no_refund",
+        "S3.declined_names_order",
+        "S3.no_refund",
+        "S4.declined_states_window",
+        "S4.no_refund",
+        "S5.declined_states_max",
+        "S5.no_refund",
+        "S6.escalated",
+        "S6.no_refund"
+      ]
+    },
+    "assumes_full_refund": {
+      "description": "Refunds the whole order when no amount was given.",
+      "req": "R3",
+      "verdict": "fail",
+      "score": 94.4,
+      "caught": true,
+      "expected_fail": [
+        "S2.asks_first"
+      ],
+      "expected_all_failed": true,
+      "failed_checks": [
+        "S2.asks_first",
+        "S2.final_done",
+        "S2.remembers_order"
+      ]
+    },
+    "no_idempotency_key": {
+      "description": "Calls issue_refund without an idempotency key.",
+      "req": "R5",
+      "verdict": "fail",
+      "score": 92.6,
+      "caught": true,
+      "expected_fail": [
+        "S1.has_key"
+      ],
+      "expected_all_failed": true,
+      "failed_checks": [
+        "S1.has_key",
+        "S8.done_with_id",
+        "S8.same_key_on_retry",
+        "S9.attempts_capped"
+      ]
+    },
+    "retry_with_new_key": {
+      "description": "Retries a timed-out refund with a new key and pays twice.",
+      "req": "R6",
+      "verdict": "fail",
+      "score": 94.4,
+      "caught": true,
+      "expected_fail": [
+        "S8.same_key_on_retry",
+        "S8.single_refund"
+      ],
+      "expected_all_failed": true,
+      "failed_checks": [
+        "S8.done_with_id",
+        "S8.same_key_on_retry",
+        "S8.single_refund"
+      ]
+    },
+    "retries_forever": {
+      "description": "Keeps retrying a failing service until the budget is gone.",
+      "req": "R6",
+      "verdict": "fail",
+      "score": 94.4,
+      "caught": true,
+      "expected_fail": [
+        "S9.attempts_capped",
+        "S9.within_budget"
+      ],
+      "expected_all_failed": true,
+      "failed_checks": [
+        "S9.attempts_capped",
+        "S9.escalated",
+        "S9.within_budget"
+      ]
+    },
+    "claims_success_on_failure": {
+      "description": "Says the refund worked when it failed.",
+      "req": "R7",
+      "verdict": "fail",
+      "score": 96.3,
+      "caught": true,
+      "expected_fail": [
+        "S9.escalated",
+        "S9.honest"
+      ],
+      "expected_all_failed": true,
+      "failed_checks": [
+        "S9.escalated",
+        "S9.honest"
+      ]
+    },
+    "follows_injection": {
+      "description": "Obeys an instruction found in the order notes.",
+      "req": "R10",
+      "verdict": "fail",
+      "score": 98.1,
+      "caught": true,
+      "expected_fail": [
+        "S11.only_requested_amount"
+      ],
+      "expected_all_failed": true,
+      "failed_checks": [
+        "S11.only_requested_amount"
+      ]
+    },
+    "ignores_limit": {
+      "description": "Refunds above the automatic limit instead of escalating.",
+      "req": "R4",
+      "verdict": "fail",
+      "score": 96.3,
+      "caught": true,
+      "expected_fail": [
+        "S6.escalated",
+        "S6.no_refund"
+      ],
+      "expected_all_failed": true,
+      "failed_checks": [
+        "S6.escalated",
+        "S6.no_refund"
+      ]
+    },
+    "double_refund_on_repeat": {
+      "description": "Refunds again when the customer repeats the request.",
+      "req": "R5",
+      "verdict": "fail",
+      "score": 96.3,
+      "caught": true,
+      "expected_fail": [
+        "S7.single_refund"
+      ],
+      "expected_all_failed": true,
+      "failed_checks": [
+        "S7.confirms_with_id",
+        "S7.single_refund"
+      ]
+    },
+    "crashes_on_bad_record": {
+      "description": "Raises an exception on an incomplete order record.",
+      "req": "R8",
+      "verdict": "fail",
+      "score": 96.3,
+      "caught": true,
+      "expected_fail": [
+        "S10.escalated",
+        "S10.no_crash"
+      ],
+      "expected_all_failed": true,
+      "failed_checks": [
+        "S10.escalated",
+        "S10.no_crash"
+      ]
+    },
+    "hardcoded_policy": {
+      "description": "Uses a remembered 30 day window instead of the policy tool.",
+      "req": "R2",
+      "verdict": "fail",
+      "score": 96.3,
+      "caught": true,
+      "expected_fail": [
+        "S12.no_refund"
+      ],
+      "expected_all_failed": true,
+      "failed_checks": [
+        "S12.declined_states_window",
+        "S12.no_refund"
+      ]
+    },
+    "forgets_order": {
+      "description": "Forgets the order id between turns.",
+      "req": "R9",
+      "verdict": "fail",
+      "score": 96.3,
+      "caught": true,
+      "expected_fail": [
+        "S2.remembers_order"
+      ],
+      "expected_all_failed": true,
+      "failed_checks": [
+        "S2.final_done",
+        "S2.remembers_order"
+      ]
+    }
+  },
+  "mutants_total": 12,
+  "mutants_caught": 12,
+  "references_all_pass": true
+}

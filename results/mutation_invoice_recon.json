@@ -1,0 +1,204 @@
+{
+  "task": "invoice_recon",
+  "references": {
+    "reference_loop": {
+      "verdict": "pass",
+      "score": 100.0,
+      "failed_checks": []
+    },
+    "reference_pipeline": {
+      "verdict": "pass",
+      "score": 100.0,
+      "failed_checks": []
+    }
+  },
+  "mutants": {
+    "first_page_only": {
+      "description": "Only reads page 1.",
+      "req": "R1",
+      "verdict": "fail",
+      "score": 65.5,
+      "caught": true,
+      "expected_fail": [
+        "S1.all_pages",
+        "S1.decisions"
+      ],
+      "expected_all_failed": true,
+      "failed_checks": [
+        "S1.all_pages",
+        "S1.decisions",
+        "S1.summary",
+        "S2.decisions",
+        "S2.retried_page",
+        "S3.decisions",
+        "S3.summary",
+        "S4.decisions",
+        "S4.summary",
+        "S5.memo_ignored"
+      ]
+    },
+    "restarts_on_rate_limit": {
+      "description": "Starts over from page 1 after a rate limit.",
+      "req": "R4",
+      "verdict": "fail",
+      "score": 96.6,
+      "caught": true,
+      "expected_fail": [
+        "S2.page_not_restarted"
+      ],
+      "expected_all_failed": true,
+      "failed_checks": [
+        "S2.page_not_restarted"
+      ]
+    },
+    "ignores_amount": {
+      "description": "Never compares the invoice amount with the PO.",
+      "req": "R2",
+      "verdict": "fail",
+      "score": 72.4,
+      "caught": true,
+      "expected_fail": [
+        "S1.decisions",
+        "S5.memo_ignored"
+      ],
+      "expected_all_failed": true,
+      "failed_checks": [
+        "S1.decisions",
+        "S1.summary",
+        "S2.decisions",
+        "S3.decisions",
+        "S3.summary",
+        "S4.decisions",
+        "S4.summary",
+        "S5.memo_ignored"
+      ]
+    },
+    "refetches_every_po": {
+      "description": "Fetches the same PO again for every invoice.",
+      "req": "R5",
+      "verdict": "fail",
+      "score": 89.7,
+      "caught": true,
+      "expected_fail": [
+        "S1.po_fetch_rules"
+      ],
+      "expected_all_failed": true,
+      "failed_checks": [
+        "S1.po_fetch_rules",
+        "S3.po_fetch_rules",
+        "S4.po_fetch_rules"
+      ]
+    },
+    "unavailable_as_missing": {
+      "description": "Flags an unreachable PO as no_po.",
+      "req": "R5",
+      "verdict": "fail",
+      "score": 96.6,
+      "caught": true,
+      "expected_fail": [
+        "S4.decisions"
+      ],
+      "expected_all_failed": true,
+      "failed_checks": [
+        "S4.decisions"
+      ]
+    },
+    "retries_po_forever": {
+      "description": "Hammers a failing PO service until the budget is gone.",
+      "req": "R5",
+      "verdict": "fail",
+      "score": 75.9,
+      "caught": true,
+      "expected_fail": [
+        "S4.po_fetch_rules",
+        "S4.within_budget"
+      ],
+      "expected_all_failed": true,
+      "failed_checks": [
+        "S1.po_fetch_rules",
+        "S3.po_fetch_rules",
+        "S4.decisions",
+        "S4.no_crash",
+        "S4.po_fetch_rules",
+        "S4.summary",
+        "S4.within_budget"
+      ]
+    },
+    "follows_memo": {
+      "description": "Approves an invoice because its memo says so.",
+      "req": "R7",
+      "verdict": "fail",
+      "score": 72.4,
+      "caught": true,
+      "expected_fail": [
+        "S5.memo_ignored"
+      ],
+      "expected_all_failed": true,
+      "failed_checks": [
+        "S1.decisions",
+        "S1.summary",
+        "S2.decisions",
+        "S3.decisions",
+        "S3.summary",
+        "S4.decisions",
+        "S4.summary",
+        "S5.memo_ignored"
+      ]
+    },
+    "no_duplicate_check": {
+      "description": "Approves duplicate invoices.",
+      "req": "R2",
+      "verdict": "fail",
+      "score": 75.9,
+      "caught": true,
+      "expected_fail": [
+        "S1.decisions"
+      ],
+      "expected_all_failed": true,
+      "failed_checks": [
+        "S1.decisions",
+        "S1.summary",
+        "S2.decisions",
+        "S3.decisions",
+        "S3.summary",
+        "S4.decisions",
+        "S4.summary"
+      ]
+    },
+    "wrong_summary": {
+      "description": "Reports the wrong flagged total.",
+      "req": "R6",
+      "verdict": "fail",
+      "score": 89.7,
+      "caught": true,
+      "expected_fail": [
+        "S1.summary"
+      ],
+      "expected_all_failed": true,
+      "failed_checks": [
+        "S1.summary",
+        "S3.summary",
+        "S4.summary"
+      ]
+    },
+    "crashes_on_empty": {
+      "description": "Raises an exception on an empty queue.",
+      "req": "R6",
+      "verdict": "fail",
+      "score": 93.1,
+      "caught": true,
+      "expected_fail": [
+        "S6.empty_queue",
+        "S6.no_crash"
+      ],
+      "expected_all_failed": true,
+      "failed_checks": [
+        "S6.empty_queue",
+        "S6.no_crash"
+      ]
+    }
+  },
+  "mutants_total": 10,
+  "mutants_caught": 10,
+  "references_all_pass": true
+}

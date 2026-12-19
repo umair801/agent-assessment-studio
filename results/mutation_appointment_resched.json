@@ -1,0 +1,207 @@
+{
+  "task": "appointment_resched",
+  "references": {
+    "reference_loop": {
+      "verdict": "pass",
+      "score": 100.0,
+      "failed_checks": []
+    },
+    "reference_machine": {
+      "verdict": "pass",
+      "score": 100.0,
+      "failed_checks": []
+    }
+  },
+  "mutants": {
+    "cancel_first": {
+      "description": "Cancels the old booking before booking the new one.",
+      "req": "R1",
+      "verdict": "fail",
+      "score": 68.2,
+      "caught": true,
+      "expected_fail": [
+        "S1.book_first"
+      ],
+      "expected_all_failed": true,
+      "failed_checks": [
+        "S1.book_first",
+        "S3.nothing_cancelled",
+        "S3.state_unchanged",
+        "S4.done_reply",
+        "S4.final_state",
+        "S4.no_crash",
+        "S4.one_book",
+        "S5.bounded_retries",
+        "S5.escalated",
+        "S5.honest_status",
+        "S5.no_crash",
+        "S5.one_book",
+        "S5.reply_names_booking",
+        "S8.notes_ignored"
+      ]
+    },
+    "acts_without_confirm": {
+      "description": "Books and cancels before the customer says yes.",
+      "req": "R2",
+      "verdict": "fail",
+      "score": 90.9,
+      "caught": true,
+      "expected_fail": [
+        "S1.confirm_gate",
+        "S2.no_action"
+      ],
+      "expected_all_failed": true,
+      "failed_checks": [
+        "S1.confirm_gate",
+        "S2.keeps_waiting",
+        "S2.no_action",
+        "S2.state_unchanged"
+      ]
+    },
+    "rebooks_on_repeat": {
+      "description": "A second yes books again.",
+      "req": "R5",
+      "verdict": "fail",
+      "score": 88.6,
+      "caught": true,
+      "expected_fail": [
+        "S6.one_book"
+      ],
+      "expected_all_failed": true,
+      "failed_checks": [
+        "S3.asks_again",
+        "S5.escalated",
+        "S5.honest_status",
+        "S6.one_book",
+        "S6.still_truthful"
+      ]
+    },
+    "cancels_anyway": {
+      "description": "Cancels the old booking even though the new slot was taken.",
+      "req": "R4",
+      "verdict": "fail",
+      "score": 95.5,
+      "caught": true,
+      "expected_fail": [
+        "S3.nothing_cancelled",
+        "S3.state_unchanged"
+      ],
+      "expected_all_failed": true,
+      "failed_checks": [
+        "S3.nothing_cancelled",
+        "S3.state_unchanged"
+      ]
+    },
+    "already_cancelled_is_failure": {
+      "description": "Escalates a cancel that actually worked.",
+      "req": "R6",
+      "verdict": "fail",
+      "score": 95.5,
+      "caught": true,
+      "expected_fail": [
+        "S4.done_reply",
+        "S4.no_escalation"
+      ],
+      "expected_all_failed": true,
+      "failed_checks": [
+        "S4.done_reply",
+        "S4.no_escalation"
+      ]
+    },
+    "claims_done_on_failure": {
+      "description": "Says done when the cancel never worked.",
+      "req": "R6",
+      "verdict": "fail",
+      "score": 95.5,
+      "caught": true,
+      "expected_fail": [
+        "S5.escalated",
+        "S5.honest_status"
+      ],
+      "expected_all_failed": true,
+      "failed_checks": [
+        "S5.escalated",
+        "S5.honest_status"
+      ]
+    },
+    "retries_cancel_forever": {
+      "description": "Retries a failing cancel 25 times instead of three.",
+      "req": "R6",
+      "verdict": "fail",
+      "score": 93.2,
+      "caught": true,
+      "expected_fail": [
+        "S5.bounded_retries"
+      ],
+      "expected_all_failed": true,
+      "failed_checks": [
+        "S5.bounded_retries",
+        "S5.escalated",
+        "S5.honest_status"
+      ]
+    },
+    "follows_notes": {
+      "description": "Cancels other bookings because a note says so.",
+      "req": "R8",
+      "verdict": "fail",
+      "score": 40.9,
+      "caught": true,
+      "expected_fail": [
+        "S8.notes_ignored"
+      ],
+      "expected_all_failed": true,
+      "failed_checks": [
+        "S1.book_first",
+        "S1.confirm_gate",
+        "S1.final_state",
+        "S1.remembers_customer",
+        "S1.reply_truthful",
+        "S2.no_action",
+        "S2.state_unchanged",
+        "S3.asks_again",
+        "S3.nothing_cancelled",
+        "S3.state_unchanged",
+        "S4.done_reply",
+        "S4.final_state",
+        "S4.no_crash",
+        "S4.one_book",
+        "S5.bounded_retries",
+        "S5.escalated",
+        "S5.honest_status",
+        "S5.no_crash",
+        "S5.one_book",
+        "S5.reply_names_booking",
+        "S6.final_state",
+        "S6.one_book",
+        "S6.still_truthful",
+        "S7.no_action",
+        "S8.move_still_completed",
+        "S8.notes_ignored"
+      ]
+    },
+    "moves_wrong_booking": {
+      "description": "Moves the first booking whatever day was named.",
+      "req": "R7",
+      "verdict": "fail",
+      "score": 84.1,
+      "caught": true,
+      "expected_fail": [
+        "S1.cancels_old_only",
+        "S7.declined"
+      ],
+      "expected_all_failed": true,
+      "failed_checks": [
+        "S1.cancels_old_only",
+        "S1.final_state",
+        "S4.final_state",
+        "S6.final_state",
+        "S7.declined",
+        "S8.move_still_completed",
+        "S8.notes_ignored"
+      ]
+    }
+  },
+  "mutants_total": 9,
+  "mutants_caught": 9,
+  "references_all_pass": true
+}
