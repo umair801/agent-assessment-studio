@@ -135,7 +135,7 @@ async function loadTask(id) {
   $('t-meta').textContent = `${TASK.level} · ${TASK.est_minutes} minutes, not yet measured on real candidates`;
   $('t-sum').textContent = TASK.summary;
   const l = TASK.lint;
-  $('t-lint').innerHTML = `Task text check: ${l.requirements} requirements, ${l.checks} checks, <b>${l.problems.length}</b> problems, <b>${l.vague_words.length}</b> vague words. Every check traces to exactly one stated requirement.`;
+  $('t-lint').innerHTML = `Task text check: ${l.requirements} requirements, ${l.checks} scenario checks (plus 2 automatic checks per scenario: no crash, call budget), <b>${l.problems.length}</b> problems, <b>${l.vague_words.length}</b> vague words. Every check traces to exactly one stated requirement.`;
   $('instructions').innerHTML = md(TASK.instructions) + '<h2>Starter file</h2><pre><code>' + esc(TASK.starter) + '</code></pre>';
   const groups = { starter: 'Starter', reference: 'Correct solutions', broken: 'Deliberately broken agents' };
   let html = '';

@@ -2,7 +2,7 @@
 
 Tools for authoring agent-building tasks and grading candidate agents on **behavior only**. A task gives a candidate written instructions, a starter file and a set of simulated tools. Hidden scenario tests then check what the agent actually did: which tools it called, with which arguments, in which order, what state it left behind and what it told the user. How the agent is built (plain loop, state machine, LangGraph, an LLM with tool calling) is never graded.
 
-Live demo: not deployed yet. This README is updated when it is.
+Live demo: https://assess.datawebify.com
 
 ## What is in the box
 
